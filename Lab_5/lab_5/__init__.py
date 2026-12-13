@@ -1,25 +1,21 @@
 import sqlite3
 import hashlib
 
-
 def hash_password(password: str) -> str:
     """Перетворення пароля на SHA-256 хеш."""
     return hashlib.sha256(password.encode('utf-8')).hexdigest()
 
-# Функція 1:  Підключення до БД
-def create_table():
-   with sqlite3.connect('my_database.db') as connection:
-        db = connection.cursor()
-        db.execute('''
-            CREATE TABLE IF NOT EXISTS Users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                login TEXT NOT NULL UNIQUE,
-                password TEXT NOT NULL,
-                full_name TEXT NOT NULL )
-        ''')
+#Підключення до БД
+connection = sqlite3.connect('database.db')
+db = connection.cursor()
+db.execute('''
+CREATE TABLE IF NOT EXISTS Users (
+id INTEGER PRIMARY KEY AUTOINCREMENT,
+login TEXT NOT NULL UNIQUE,
+password TEXT NOT NULL,
+full_name TEXT NOT NULL )''')
 
-# Функція 2: Додавання користувача
-
+# 1: Додавання користувача
 def add_user(login: str, password: str, full_name: str):
 
     hashed_psw = hash_password(password)
@@ -36,8 +32,7 @@ def add_user(login: str, password: str, full_name: str):
     except sqlite3.IntegrityError:
         print(f"Error: User with login '{login}' already exists.")
 
-# Функція 3:  Оновлення пароля
-
+# 3:  Оновлення пароля
 def update_password(login: str, new_password: str):
 
     hashed_psw = hash_password(new_password)
@@ -54,8 +49,7 @@ def update_password(login: str, new_password: str):
         else:
             print(f"Error: User '{login}' not found.")
 
-# Функція 4: Автентифікація
-
+# 4: Автентифікація
 def authenticate_user():
 
     print("\n--- User Login ---")
@@ -79,9 +73,7 @@ def authenticate_user():
 
 
 if __name__ == '__main__':
-
-    create_table()
-
+    
     add_user('john', '123456John', 'John Mack-Flow')
     add_user('mary', '789456Mary', 'Maria Honchar')
     add_user('Kolya', 'k0lYa689', 'Nicolas Toretto')
