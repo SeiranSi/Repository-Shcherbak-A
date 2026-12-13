@@ -76,8 +76,7 @@ if existing_events == 0:
         (t_old, 4, 2, 'Old failed login attempt', '172.16.0.5', 'guest')
     ])
 
-    db.executemany('''
-        INSERT INTO SecurityEvents (timestamp, source_id, event_type_id, message, ip_address, username)
+    db.executemany('''INSERT INTO SecurityEvents (timestamp, source_id, event_type_id, message, ip_address, username)
         VALUES (?, ?, ?, ?, ?, ?)
     ''', test_events)
 
