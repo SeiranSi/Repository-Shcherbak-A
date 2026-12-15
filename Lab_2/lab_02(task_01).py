@@ -1,18 +1,27 @@
-try:
-    my_file = open('../Lab_1/apache_logs.txt', "r")
-except FileNotFoundError:
-    print("apache_logs.txt not found")
-except IOError:
-    print("apache_logs.txt could not be read")
-result_dict = {}
-for line in my_file:
-    print(line)
-    my_list = line.split(" ")
-    print(my_list)
-    print(my_list[8])
-    if my_list[8] in result_dict:
-        result_dict[my_list[8]] += 1
-    else:
-        result_dict[my_list[8]] = 1
-    #break
-print(result_dict)
+# Завдання 1: Аналізатор лог-файлів
+
+def analyze_log_file(log_file_path):
+    status_codes_dict = {}
+
+    try:
+        with open(log_file_path, "r", encoding="utf-8") as file:
+            for line in file:
+                parts = line.split('"')
+
+                if len(parts) > 2:
+                    response = parts[2].split()
+
+                    if len(response) >= 2:
+                        code = response[0]
+
+                        status_codes_dict[code] = status_codes_dict.get(code, 0) + 1
+        return status_codes_dict
+
+    except FileNotFoundError:
+        print(f"Файл {log_file_path} не знайдено")
+
+    except OSError as error:
+        print("Помилка читання файлу:", error)
+
+
+print(analyze_log_file("apache_logs.txt"))

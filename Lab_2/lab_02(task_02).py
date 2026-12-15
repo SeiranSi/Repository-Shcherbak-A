@@ -1,5 +1,6 @@
 import hashlib
 
+# Завдання 2: Генератор хешів файлів
 def generate_file_hashes(*file_paths):
     hashes_dict = {}
     for file_path in file_paths:
@@ -21,6 +22,7 @@ def generate_file_hashes(*file_paths):
             print("IO error:", file_path)
     return hashes_dict
 
-#example
-result = generate_file_hashes("../Lab_1/apache_logs.txt", "new_file.txt", "not_found_file.txt", "not_file")
+
+# example
+result = generate_file_hashes("apache_logs.txt", "new_file.txt", "not_found_file.txt", "not_file")
 print(result)
