@@ -3,13 +3,28 @@ inventory = {
     "Банани": 15
 }
 
+
 def update_inventory(product, amount):
+    # Перевірка типу даних
+    if not isinstance(amount, int):
+        print("Кількість повинна бути цілим числом.")
+        return
+
+    if amount == 0:
+        print("Кількість не повинна дорівнювати нулю.")
+        return
+
+    if product not in inventory and amount < 0:
+        print("Такого продукту немає на складі.")
+        return
     if product in inventory:
         inventory[product] += amount
     else:
         inventory[product] = amount
     if inventory[product] <= 0:
         del inventory[product]
+
+
 print("Початковий склад:", inventory)
 
 update_inventory("Яблука", 5)

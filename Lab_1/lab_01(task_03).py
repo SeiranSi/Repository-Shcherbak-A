@@ -1,3 +1,5 @@
+statuses = {"виконано", "в процесі", "очікує"}
+
 tasks = {
     "coaching": "в процесі",
     "learning": "очікує",
@@ -6,22 +8,42 @@ tasks = {
     "working": "в процесі"
 }
 
+
 def print_tasks():
-    print("\n--- Поточний список задач ---")
+    print("\n-------- Поточний список задач --------")
     for task, status in tasks.items():
         print("Задача: " + task + " \t Статус: " + status)
-    print("-----------------------------\n")
+    print("---------------------------------------\n")
+
 
 def add_task(task_name, status):
+    if status not in statuses:
+        print("Невідомий статус.")
+        return
+
+    if task_name in tasks:
+        print("Така задача вже існує.")
+        return
     tasks[task_name] = status
+
 
 def del_task(task_name):
     if task_name in tasks:
         del tasks[task_name]
+    else:
+        print("Задачу не знайдено.")
+
 
 def update_status(task_name, status):
+    if status not in statuses:
+        print("Невідомий статус.")
+        return
     if task_name in tasks:
         tasks[task_name] = status
+    else:
+        print("Задачу не знайдено.")
+        return
+
 
 print_tasks()
 
