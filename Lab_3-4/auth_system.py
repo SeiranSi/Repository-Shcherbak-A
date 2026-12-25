@@ -3,7 +3,6 @@ import hashlib
 def hash_password(password):
     return hashlib.sha256(password.encode("utf-8")).hexdigest()
 
-
 class User:
     def __init__(self, username, password_hash):
         self.username = username
