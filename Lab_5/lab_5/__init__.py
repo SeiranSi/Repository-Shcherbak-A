@@ -82,8 +82,7 @@ if __name__ == '__main__':
     add_user('Anna', 'rubinAnn124', 'Anna Dubich')
     add_user('Helen', 'mAr3ch1098', 'Helen Markov')
 
-    # 3. Приклад оновлення пароля
+
     update_password('john', 'NewSecretPass2026')
 
-    # 4. Запускаємо перевірку входу (спробуй ввести john та NewSecretPass2026)
     authenticate_user()
