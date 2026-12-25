@@ -1,7 +1,7 @@
 import sqlite3
 from datetime import datetime, timedelta
 
-# 1. Створюємо підключення до БД
+# 1. Підключення до БД
 connection = sqlite3.connect('database.db')
 db = connection.cursor()
 connection.execute("PRAGMA foreign_keys = ON;")
