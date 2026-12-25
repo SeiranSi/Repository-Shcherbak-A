@@ -36,20 +36,20 @@ FOREIGN KEY (event_type_id) REFERENCES EventTypes(id))''')
 
 # 2. Внесли дані до таблиці EventTypes:
 event_types = [
-        ('Login Success', 'Informational'),
-        ('Login Failed', 'Warning'),
-        ('Port Scan Detected', 'Warning'),
-        ('Malware Alert', 'Critical')
-    ]
+    ('Login Success', 'Informational'),
+    ('Login Failed', 'Warning'),
+    ('Port Scan Detected', 'Warning'),
+    ('Malware Alert', 'Critical')
+]
 db.executemany('INSERT OR IGNORE INTO EventTypes (type_name, severity) VALUES (?, ?)', event_types)
 
 # 3. Внесли декілька тестових значень у таблицю EventSources
 event_sources = [
-        ('Firewall_A', '192.168.1.1 (Perimeter)', 'Firewall'),
-        ('Web_Server_Logs', '10.0.0.12 (DMZ)', 'Web Server'),
-        ('IDS_Sensor_B', '10.0.0.50 (Internal Core)', 'IDS'),
-        ('Auth_Server_Main', '10.0.1.5 (DC-1)', 'Active Directory')
- ]
+    ('Firewall_A', '192.168.1.1 (Perimeter)', 'Firewall'),
+    ('Web_Server_Logs', '10.0.0.12 (DMZ)', 'Web Server'),
+    ('IDS_Sensor_B', '10.0.0.50 (Internal Core)', 'IDS'),
+    ('Auth_Server_Main', '10.0.1.5 (DC-1)', 'Active Directory')
+]
 db.executemany('INSERT OR IGNORE INTO EventSources (name, location, type) VALUES (?, ?, ?)', event_sources)
 
 # Внесли 10+ тестових значень до таблиці SecurityEvents
@@ -58,12 +58,12 @@ if existing_events == 0:
     now = datetime.now()
     test_events = []
 
-# Невдалі спроби входу з одного IP за останню годину
+    # Невдалі спроби входу з одного IP за останню годину
     for i in range(6):
         t = (now - timedelta(minutes=i * 5)).strftime('%Y-%m-%d %H:%M:%S')
         test_events.append((t, 4, 2, f'Invalid password attempt #{i + 1} for root', '185.220.101.4', 'root'))
 
-# Тестові події
+    # Тестові події
     t_now = now.strftime('%Y-%m-%d %H:%M:%S')
     t_old = (now - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')
 
@@ -86,35 +86,41 @@ res = db.execute("SELECT * FROM EventTypes")
 for row in res.fetchall():
     print(row)
 
+
 # 4.a.	Функція для реєстрації нового джерела подій
 def register_event_source(name, location, source_type):
     db = connection.cursor()
     try:
-        db.execute('INSERT INTO EventSources (name, location, type) VALUES (?, ?, ?)',(name, location, source_type))
+        db.execute('INSERT INTO EventSources (name, location, type) VALUES (?, ?, ?)', (name, location, source_type))
         connection.commit()
         print(f"Зареєстровано нове джерело '{name}'.")
     except sqlite3.IntegrityError:
         print(f"Помилка: \nДжерело з назвою '{name}' вже існує.")
 
+
 # b.	Функція для реєстрації нового типу подій.
 def register_event_type(type_name, severity):
     db = connection.cursor()
     try:
-        db.execute('INSERT INTO EventTypes (type_name, severity) VALUES (?, ?)',(type_name, severity))
+        db.execute('INSERT INTO EventTypes (type_name, severity) VALUES (?, ?)', (type_name, severity))
         connection.commit()
         print(f"Зареєстровано новий тип події '{type_name}'.")
     except sqlite3.IntegrityError:
         print(f"Помилка: Тип події '{type_name}' вже існує.")
+
 
 # c.	Функція для запису нової події безпеки (з автоматичним заповненням timestamp).
 def log_security_event(source_id, event_type_id, message, ip_address=None, username=None, custom_timestamp=None):
     db = connection.cursor()
     timestamp = custom_timestamp or datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     try:
-        db.execute('''INSERT INTO SecurityEvents (timestamp, source_id, event_type_id, message, ip_address, username) VALUES (?, ?, ?, ?, ?, ?) ''', (timestamp, source_id, event_type_id, message, ip_address, username))
+        db.execute(
+            '''INSERT INTO SecurityEvents (timestamp, source_id, event_type_id, message, ip_address, username) VALUES (?, ?, ?, ?, ?, ?) ''',
+            (timestamp, source_id, event_type_id, message, ip_address, username))
         connection.commit()
     except sqlite3.IntegrityError as err:
         print(f"Помилка зовнішнього ключа (check source_id or event_type_id): {err}")
+
 
 # d.	Функції запиту даних: i.	Отримати всі події "Login Failed" за останні 24 години.
 def get_recent_failed_logins():
@@ -126,9 +132,10 @@ def get_recent_failed_logins():
         JOIN EventTypes et ON se.event_type_id = et.id
         JOIN EventSources es ON se.source_id = es.id
         WHERE et.type_name = 'Login Failed' AND se.timestamp >= ?
-        ORDER BY se.timestamp DESC''',(time_24h_ago,))
+        ORDER BY se.timestamp DESC''', (time_24h_ago,))
     results = db.fetchall()
     return results
+
 
 # ii.	Виявити IP-адреси, з яких було більше 5 невдалих спроб входу за 1 годину (потенційна атака підбору пароля).
 def detect_brute_force_ips():
@@ -145,6 +152,7 @@ def detect_brute_force_ips():
         HAVING attempts > 5''', (time_1h_ago,))
     results = db.fetchall()
     return results
+
 
 # iii.	Отримати всі події з рівнем серйозності "Critical" за останній тиждень, згруповані за джерелом.
 def get_weekly_critical_events_by_source():
@@ -175,6 +183,7 @@ def search_events_by_keyword(keyword):
         WHERE se.message LIKE ? ''', (f'%{keyword}%',))
     results = db.fetchall()
     return results
+
 
 # Testing
 if __name__ == '__main__':
