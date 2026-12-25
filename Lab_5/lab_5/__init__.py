@@ -1,12 +1,14 @@
 import sqlite3
 import hashlib
 
+
 def hash_password(password: str) -> str:
     """Перетворення пароля на SHA-256 хеш."""
     return hashlib.sha256(password.encode('utf-8')).hexdigest()
 
-#Підключення до БД
-connection = sqlite3.connect('database.db')
+
+# Підключення до БД
+connection = sqlite3.connect('database1.db')
 db = connection.cursor()
 db.execute('''
 CREATE TABLE IF NOT EXISTS Users (
@@ -15,13 +17,13 @@ login TEXT NOT NULL UNIQUE,
 password TEXT NOT NULL,
 full_name TEXT NOT NULL )''')
 
+
 # 1: Додавання користувача
 def add_user(login: str, password: str, full_name: str):
-
     hashed_psw = hash_password(password)
 
     try:
-        with sqlite3.connect('my_database.db') as connection:
+        with sqlite3.connect('database1.db') as connection:
             db = connection.cursor()
             db.execute(
                 'INSERT INTO Users (login, password, full_name) VALUES (?, ?, ?)',
@@ -32,12 +34,12 @@ def add_user(login: str, password: str, full_name: str):
     except sqlite3.IntegrityError:
         print(f"Error: User with login '{login}' already exists.")
 
+
 # 3:  Оновлення пароля
 def update_password(login: str, new_password: str):
-
     hashed_psw = hash_password(new_password)
 
-    with sqlite3.connect('my_database.db') as connection:
+    with sqlite3.connect('database1.db') as connection:
         db = connection.cursor()
         db.execute(
             'UPDATE Users SET password = ? WHERE login = ?',
@@ -49,9 +51,9 @@ def update_password(login: str, new_password: str):
         else:
             print(f"Error: User '{login}' not found.")
 
+
 # 4: Автентифікація
 def authenticate_user():
-
     print("\n--- User Login ---")
     login = input("Enter login: ")
     password = input("Enter password: ")
@@ -59,7 +61,7 @@ def authenticate_user():
     # Хешування
     hashed_input_psw = hash_password(password)
 
-    with sqlite3.connect('my_database.db') as connection:
+    with sqlite3.connect('database1.db') as connection:
         db = connection.cursor()
         db.execute('SELECT password, full_name FROM Users WHERE login = ?', (login,))
         user_record = db.fetchone()
@@ -73,7 +75,6 @@ def authenticate_user():
 
 
 if __name__ == '__main__':
-    
     add_user('john', '123456John', 'John Mack-Flow')
     add_user('mary', '789456Mary', 'Maria Honchar')
     add_user('Kolya', 'k0lYa689', 'Nicolas Toretto')
@@ -86,5 +87,3 @@ if __name__ == '__main__':
 
     # 4. Запускаємо перевірку входу (спробуй ввести john та NewSecretPass2026)
     authenticate_user()
-
-
