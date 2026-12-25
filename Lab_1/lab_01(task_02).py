@@ -3,7 +3,6 @@ inventory = {
     "Банани": 15
 }
 
-
 def update_inventory(product, amount):
     # Перевірка типу даних
     if not isinstance(amount, int):
